@@ -1,0 +1,10 @@
+// Table Calendar (Modélisation > Nouvelle table)
+Calendar =
+ADDCOLUMNS(
+    CALENDAR(DATE(2015,1,1), DATE(2015,12,31)),
+    "Mois", FORMAT([Date], "MMMM"),
+    "MoisNum", MONTH([Date]),
+    "Jour", FORMAT([Date], "dddd"),
+    "JourNum", WEEKDAY([Date], 2)
+)
+// Ensuite : trier "Mois" par "MoisNum" et "Jour" par "JourNum"

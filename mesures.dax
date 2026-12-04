@@ -1,0 +1,42 @@
+// Mesures DAX à créer dans la table flights (Nouvelle mesure)
+
+Total Vols = COUNTROWS(flights)
+
+Vols Réalisés =
+CALCULATE(COUNTROWS(flights), flights[CANCELLED] = 0, flights[DIVERTED] = 0)
+
+Vols Retardés =
+CALCULATE(COUNTROWS(flights), flights[IsDelayed] = 1)
+
+Taux de Retard =
+DIVIDE([Vols Retardés], CALCULATE(COUNTROWS(flights), NOT ISBLANK(flights[IsDelayed])))
+
+Retard Moyen Arrivée = AVERAGE(flights[ARRIVAL_DELAY])
+
+Retard Moyen Départ = AVERAGE(flights[DEPARTURE_DELAY])
+
+Taux d'Annulation = DIVIDE(SUM(flights[CANCELLED]), [Total Vols])
+
+Taux de Détournement = DIVIDE(SUM(flights[DIVERTED]), [Total Vols])
+
+// Causes de retard (en minutes)
+Min Retard Compagnie = SUM(flights[AIRLINE_DELAY])
+Min Retard Météo = SUM(flights[WEATHER_DELAY])
+Min Retard Système Aérien = SUM(flights[AIR_SYSTEM_DELAY])
+Min Retard Sécurité = SUM(flights[SECURITY_DELAY])
+Min Retard Avion en Retard = SUM(flights[LATE_AIRCRAFT_DELAY])
+
+Total Min Causes =
+[Min Retard Compagnie] + [Min Retard Météo] + [Min Retard Système Aérien]
+    + [Min Retard Sécurité] + [Min Retard Avion en Retard]
+
+% Retard Météo = DIVIDE([Min Retard Météo], [Total Min Causes])
+
+// Vols par aéroport d'ARRIVÉE (utilise la relation inactive)
+Vols à l'Arrivée =
+CALCULATE(COUNTROWS(flights),
+    USERELATIONSHIP(airports[IATA_CODE], flights[DESTINATION_AIRPORT]))
+
+Taux de Retard à l'Arrivée (aéroport) =
+CALCULATE([Taux de Retard],
+    USERELATIONSHIP(airports[IATA_CODE], flights[DESTINATION_AIRPORT]))
